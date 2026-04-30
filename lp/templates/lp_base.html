@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>{{ config.meta_title }}</title>
+
+  <!-- Google Ads conversion tracking placeholder -->
+  <!-- Replace AW-XXXXXXXXX with your actual tag -->
+  <!--
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-XXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'AW-XXXXXXXXX');
+  </script>
+  -->
+
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --brand:        {{ config.brand_color | default('#6C63FF') }};
+      --brand-light:  {{ config.brand_light | default('#A78BFA') }};
+      --accent:       {{ config.accent_color | default('#F59E0B') }};
+      --bg:           #0A0A0F;
+      --bg2:          #12121A;
+      --card:         rgba(255,255,255,0.05);
+      --border:       rgba(255,255,255,0.1);
+      --text:         #F1F0FF;
+      --muted:        #9CA3AF;
+      --radius:       16px;
+      --max-w:        1080px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ─── Layout helpers ─── */
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+    .section    { padding: 80px 0; }
+    .section--sm { padding: 48px 0; }
+
+    /* ─── Gradient text ─── */
+    .grad {
+      background: linear-gradient(135deg, var(--brand-light), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(108,99,255,.4); }
+    .btn--primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-light));
+      color: #fff;
+    }
+    .btn--outline {
+      background: transparent;
+      border: 2px solid var(--border);
+      color: var(--text);
+    }
+    .btn--cta {
+      background: linear-gradient(135deg, var(--accent), #EF4444);
+      color: #fff;
+      font-size: 1.2rem;
+      padding: 20px 48px;
+      box-shadow: 0 0 40px rgba(245,158,11,.3);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 40px rgba(245,158,11,.3); }
+      50%      { box-shadow: 0 0 60px rgba(245,158,11,.6); }
+    }
+
+    /* ─── Glass card ─── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 32px;
+    }
+
+    /* ─── Badge ─── */
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      border: 1px solid var(--brand);
+      color: var(--brand-light);
+      background: rgba(108,99,255,.1);
+      margin-bottom: 16px;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,15,.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .header__cta { padding: 10px 24px; font-size: .9rem; }
+
+    /* ─── HERO ─── */
+    .hero {
+      padding: 100px 0 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(108,99,255,.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero__eyecatch {
+      font-size: .95rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: .1em;
+      margin-bottom: 20px;
+    }
+    .hero__title {
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+      margin-bottom: 24px;
+    }
+    .hero__sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+    .hero__actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .trust-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .trust-item .check { color: #10B981; font-size: 1rem; }
+
+    /* ─── NUMBERS ─── */
+    .numbers__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 24px;
+      text-align: center;
+    }
+    .numbers__item .num {
+      font-size: 2.8rem;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      line-height: 1;
+    }
+    .numbers__item .label {
+      font-size: .9rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* ─── PAIN SECTION ─── */
+    .pain__title {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .pain__list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      list-style: none;
+    }
+    .pain__item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 24px;
+      background: rgba(239,68,68,.05);
+      border: 1px solid rgba(239,68,68,.2);
+      border-radius: var(--radius);
+    }
+    .pain__icon { font-size: 1.4rem; flex-shrink: 0; }
+    .pain__text strong { display: block; margin-bottom: 4px; }
+    .pain__text span { font-size: .9rem; color: var(--muted); }
+
+    /* ─── BENEFITS ─── */
+    .benefits__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .benefit-card {
+      padding: 32px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: transform .2s, border-color .2s;
+    }
+    .benefit-card:hover { transform: translateY(-4px); border-color: var(--brand); }
+    .benefit-card__icon { font-size: 2rem; margin-bottom: 16px; }
+    .benefit-card__title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .benefit-card__text { font-size: .9rem; color: var(--muted); }
+
+    /* ─── HOW IT WORKS ─── */
+    .steps {
+      counter-reset: step;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .step {
+      display: flex;
+      gap: 24px;
+      position: relative;
+      padding-bottom: 40px;
+    }
+    .step:last-child { padding-bottom: 0; }
+    .step::after {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 48px;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(var(--brand), transparent);
+    }
+    .step:last-child::after { display: none; }
+    .step__num {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--brand-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .step__content { padding-top: 8px; }
+    .step__title { font-weight: 700; margin-bottom: 4px; }
+    .step__text { font-size: .9rem; color: var(--muted); }
+
+    /* ─── TESTIMONIALS ─── */
+    .testimonials__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .testi-card { position: relative; }
+    .testi-card__quote {
+      font-size: .95rem;
+      line-height: 1.8;
+      margin-bottom: 20px;
+      color: #D1D5DB;
+    }
+    .testi-card__author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .testi-card__avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .testi-card__name { font-weight: 700; font-size: .95rem; }
+    .testi-card__role { font-size: .8rem; color: var(--muted); }
+    .stars { color: var(--accent); font-size: .9rem; margin-bottom: 12px; }
+
+    /* ─── FAQ ─── */
+    .faq__list { max-width: 720px; margin: 0 auto; }
+    .faq__item {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+    }
+    .faq__q {
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .faq__q:hover { color: var(--brand-light); }
+    .faq__q::after { content: '+'; font-size: 1.4rem; transition: transform .2s; }
+    .faq__item.open .faq__q::after { transform: rotate(45deg); }
+    .faq__a {
+      display: none;
+      font-size: .9rem;
+      color: var(--muted);
+      margin-top: 12px;
+      line-height: 1.8;
+    }
+    .faq__item.open .faq__a { display: block; }
+
+    /* ─── FINAL CTA ─── */
+    .final-cta {
+      text-align: center;
+      padding: 100px 0;
+      background: radial-gradient(ellipse at center, rgba(108,99,255,.15) 0%, transparent 70%);
+    }
+    .final-cta__title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+    .final-cta__sub { color: var(--muted); margin-bottom: 40px; font-size: 1.05rem; }
+    .guarantee {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: center;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+    .footer a { color: var(--muted); text-decoration: underline; }
+    .footer__links { display: flex; gap: 24px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+
+    /* ─── Section title ─── */
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 48px;
+    }
+
+    /* ─── Divider ─── */
+    .divider {
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--brand), var(--brand-light));
+      border-radius: 2px;
+      margin: 16px auto 0;
+    }
+
+    /* ─── Mobile ─── */
+    @media (max-width: 640px) {
+      .hero { padding: 60px 0 60px; }
+      .btn--cta { width: 100%; }
+      .header__cta { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ▼ HEADER -->
+<header class="header">
+  <div class="container">
+    <div class="header__inner">
+      <div class="logo grad">{{ config.brand_name }}</div>
+      <a href="{{ config.cta_url }}" class="btn btn--primary header__cta">
+        {{ config.cta_label }}
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ▼ HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="badge">{{ config.badge_text }}</div>
+    <p class="hero__eyecatch">{{ config.eyecatch }}</p>
+    <h1 class="hero__title">
+      {{ config.hero_title_line1 }}<br>
+      <span class="grad">{{ config.hero_title_line2 }}</span>
+    </h1>
+    <p class="hero__sub">{{ config.hero_sub }}</p>
+    <div class="hero__actions">
+      <a href="{{ config.cta_url }}" class="btn btn--cta">{{ config.hero_cta }}</a>
+      <a href="#how" class="btn btn--outline">仕組みを見る →</a>
+    </div>
+    <div class="trust-row">
+      {% for t in config.trust_items %}
+      <span class="trust-item"><span class="check">✓</span> {{ t }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ▼ NUMBERS / SOCIAL PROOF -->
+<section class="section--sm" style="border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg2);">
+  <div class="container">
+    <div class="numbers__grid">
+      {% for n in config.numbers %}
+      <div class="numbers__item card">
+        <div class="num grad">{{ n.value }}</div>
+        <div class="label">{{ n.label }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ▼ PAIN / PROBLEM -->
+<section class="section">
+  <div class="container">
+    <h2 class="pain__title">こんな<span class="grad">悩み</span>ありませんか？</h2>
+    <ul class="pain__list">
+      {% for p in config.pains %}
+      <li class="pain__item">
+        <span class="pain__icon">{{ p.icon }}</span>
+        <div class="pain__text">
+          <strong>{{ p.title }}</strong>
+          <span>{{ p.text }}</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<!-- ▼ SOLUTION / BENEFITS -->
+<section class="section" style="background:var(--bg2);">
+  <div class="container">
+    <p class="badge" style="display:block;text-align:center;max-width:200px;margin:0 auto 16px;">解決策</p>
+    <h2 class="section-title">{{ config.benefits_title }}</h2>
+    <div class="divider"></div>
+    <p class="section-sub" style="margin-top:24px;">{{ config.benefits_sub }}</p>
+    <div class="benefits__grid">
+      {% for b in config.benefits %}
+      <div class="benefit-card">
+        <div class="benefit-card__icon">{{ b.icon }}</div>
+        <div class="benefit-card__title">{{ b.title }}</div>
+        <div class="benefit-card__text">{{ b.text }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ▼ HOW IT WORKS -->
+<section id="how" class="section">
+  <div class="container">
+    <h2 class="section-title">たった<span class="grad">{{ config.steps | length }}ステップ</span>で始められる</h2>
+    <div class="divider"></div>
+    <p class="section-sub" style="margin-top:24px;">{{ config.steps_sub }}</p>
+    <div class="steps">
+      {% for s in config.steps %}
+      <div class="step">
+        <div class="step__num">{{ loop.index }}</div>
+        <div class="step__content">
+          <div class="step__title">{{ s.title }}</div>
+          <div class="step__text">{{ s.text }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ▼ TESTIMONIALS -->
+<section class="section" style="background:var(--bg2);">
+  <div class="container">
+    <h2 class="section-title">利用者の<span class="grad">声</span></h2>
+    <div class="divider"></div>
+    <p class="section-sub" style="margin-top:24px;">{{ config.testi_sub }}</p>
+    <div class="testimonials__grid">
+      {% for t in config.testimonials %}
+      <div class="card testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-card__quote">「{{ t.quote }}」</p>
+        <div class="testi-card__author">
+          <div class="testi-card__avatar">{{ t.name[0] }}</div>
+          <div>
+            <div class="testi-card__name">{{ t.name }}</div>
+            <div class="testi-card__role">{{ t.role }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ▼ FAQ -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">よくある<span class="grad">質問</span></h2>
+    <div class="divider"></div>
+    <div class="faq__list" style="margin-top:48px;">
+      {% for f in config.faqs %}
+      <div class="faq__item">
+        <div class="faq__q">{{ f.q }}</div>
+        <div class="faq__a">{{ f.a }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ▼ FINAL CTA -->
+<section class="final-cta">
+  <div class="container">
+    <h2 class="final-cta__title">
+      {{ config.final_cta_title }}<br>
+      <span class="grad">{{ config.final_cta_line2 }}</span>
+    </h2>
+    <p class="final-cta__sub">{{ config.final_cta_sub }}</p>
+    <a href="{{ config.cta_url }}" class="btn btn--cta">{{ config.final_cta_btn }}</a>
+    <div>
+      <span class="guarantee">🔒 {{ config.guarantee_text }}</span>
+    </div>
+  </div>
+</section>
+
+<!-- ▼ FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__links">
+      <a href="/privacy">プライバシーポリシー</a>
+      <a href="/terms">利用規約</a>
+      <a href="/tokusho">特定商取引法に基づく表記</a>
+      <a href="/contact">お問い合わせ</a>
+    </div>
+    <p>{{ config.footer_text }}</p>
+    <p style="margin-top:8px;">本ページはアフィリエイト広告を含みます。</p>
+  </div>
+</footer>
+
+<script>
+  // FAQ accordion
+  document.querySelectorAll('.faq__q').forEach(q => {
+    q.addEventListener('click', () => {
+      q.closest('.faq__item').classList.toggle('open');
+    });
+  });
+
+  // Scroll reveal (lightweight, no lib needed)
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.benefit-card, .testi-card, .pain__item, .step').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
