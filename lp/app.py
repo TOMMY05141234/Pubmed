@@ -22,6 +22,7 @@ app.template_folder = os.path.join(os.path.dirname(__file__), "templates")
 # slug → configモジュール名  (configs/xxx.py の xxx 部分)
 LP_ROUTES = {
     "supplement": "sample_supplement",
+    "job_agent":  "job_agent",
     # "英語教材":   "english_course",   ← こんな感じで追加するだけ
     # "投資セミナー": "invest_seminar",
 }
